@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kinda Brilhos — Bijuterias & Acessórios | Rangel, Luanda</title>
+<meta name="description" content="Bijuterias e acessórios de moda feminina em Luanda. Brincos, colares, pulseiras, bolsas e muito mais. Porque toda kinda merece brilhar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, onSnapshot, orderBy, query } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ══════════════════════════════════════════
+  // 🔥 CONFIGURAÇÃO FIREBASE
+  // Substitua estes valores pelos do seu projecto
+  // em https://console.firebase.google.com
+  // ══════════════════════════════════════════
+  const firebaseConfig = {
+    apiKey:            "SUA_API_KEY",
+    authDomain:        "SEU_PROJECTO.firebaseapp.com",
+    projectId:         "SEU_PROJECTO",
+    storageBucket:     "SEU_PROJECTO.appspot.com",
+    messagingSenderId: "SEU_SENDER_ID",
+    appId:             "SEU_APP_ID"
+  };
+
+  let app, db;
+  try {
+    app = initializeApp(firebaseConfig);
+    db  = getFirestore(app);
+    window._fbAvailable = true;
+  } catch(e) {
+    console.warn('Firebase não configurado, usando localStorage:', e.message);
+    window._fbAvailable = false;
+  }
+
+  window._fb = {
+    async saveOrder(order) {
+      if(!db) return null;
+      try { const r = await addDoc(collection(db,'orders'), order); return r.id; }
+      catch(e) { console.warn('FB saveOrder:', e); return null; }
+    },
+    async updateOrderField(docId, data) {
+      if(!db||!docId) return;
+      try { await setDoc(doc(db,'orders',docId), data, {merge:true}); }
+      catch(e) { console.warn('FB update:', e); }
+    },
+    async removeOrder(docId) {
+      if(!db||!docId) return;
+      try { await deleteDoc(doc(db,'orders',docId)); }
+      catch(e) { console.warn('FB delete:', e); }
+    },
+    async saveProductDoc(product) {
+      if(!db) return null;
+      try { const r = await addDoc(collection(db,'products'), product); return r.id; }
+      catch(e) { console.warn('FB saveProduct:', e); return null; }
+    },
+    async removeProduct(docId) {
+      if(!db||!docId) return;
+      try { await deleteDoc(doc(db,'products',docId)); }
+      catch(e) { console.warn('FB deleteProduct:', e); }
+    },
+    listenOrders(cb) {
+      if(!db) return null;
+      try {
+        return onSnapshot(collection(db,'orders'), snap => {
+          const data = snap.docs.map(d => ({...d.data(), _docId: d.id}));
+          data.sort((a,b) => (b.id||0) - (a.id||0));
+          cb(data);
+        });
+      } catch(e) { return null; }
+    },
+    listenProducts(cb) {
+      if(!db) return null;
+      try {
+        return onSnapshot(collection(db,'products'), snap => {
+          if(snap.empty) return;
+          cb(snap.docs.map(d => ({...d.data(), _docId: d.id})));
+        });
+      } catch(e) { return null; }
+    }
+  };
+
+  window.dispatchEvent(new Event('fb-ready'));
+</script>
+
+<style>
+:root {
+  --rose: #9B2D5A;
+  --rose-light: #C4527A;
+  --rose-pale: #F7E8EF;
+  --rose-soft: #EDD0DC;
+  --gold: #B8975A;
+  --gold-light: #D4B07A;
+  --cream: #FAF7F4;
+  --dark: #1A0D13;
+  --text: #3D1F2E;
+  --muted: #7A5566;
+  --border: rgba(155,45,90,0.15);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: var(--cream); color: var(--text); overflow-x: hidden; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--rose-soft); border-radius: 2px; }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(250,247,244,0.97);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 5vw;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 68px;
+}
+.nav-logo { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--rose); letter-spacing: 0.02em; text-decoration: none; }
+.nav-logo span { color: var(--gold); }
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a { font-size: 13px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); text-decoration: none; transition: color 0.2s; }
+.nav-links a:hover { color: var(--rose); }
+.nav-actions { display: flex; gap: 12px; align-items: center; }
+.btn-nav { padding: 8px 20px; background: var(--rose); color: white; border: none; border-radius: 2px; font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; text-decoration: none; display: inline-block; }
+.btn-nav:hover { background: var(--rose-light); }
+
+/* HERO */
+.hero { min-height: 88vh; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+.hero-text { display: flex; flex-direction: column; justify-content: center; padding: 80px 5vw 80px 8vw; background: var(--cream); }
+.hero-tag { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.hero-tag::before { content: ''; display: block; width: 32px; height: 1px; background: var(--gold); }
+.hero h1 { font-family: var(--font-display); font-size: clamp(48px, 6vw, 78px); font-weight: 500; line-height: 1.08; color: var(--dark); margin-bottom: 24px; }
+.hero h1 em { font-style: italic; color: var(--rose); }
+.hero-sub { font-size: 16px; line-height: 1.7; color: var(--muted); max-width: 400px; margin-bottom: 40px; font-weight: 300; }
+.hero-cta { display: flex; gap: 16px; flex-wrap: wrap; }
+.btn-primary { padding: 14px 36px; background: var(--rose); color: white; border: none; font-family: var(--font-body); font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; border-radius: 2px; transition: all 0.25s; text-decoration: none; display: inline-block; }
+.btn-primary:hover { background: var(--rose-light); transform: translateY(-1px); }
+.btn-secondary { padding: 14px 36px; background: transparent; color: var(--rose); border: 1px solid var(--rose); font-family: var(--font-body); font-size: 13px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; border-radius: 2px; transition: all 0.25s; text-decoration: none; display: inline-block; }
+.btn-secondary:hover { background: var(--rose-pale); transform: translateY(-1px); }
+.hero-stats { display: flex; gap: 40px; margin-top: 52px; padding-top: 32px; border-top: 1px solid var(--border); }
+.stat-val { font-family: var(--font-display); font-size: 32px; font-weight: 600; color: var(--rose); }
+.stat-label { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+.hero-visual { position: relative; background: var(--rose-pale); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.hero-img { width: 100%; height: 100%; object-fit: cover; }
+.hero-badge { position: absolute; bottom: 40px; left: 40px; background: white; border: 1px solid var(--border); border-radius: 4px; padding: 16px 20px; font-size: 13px; }
+.hero-badge strong { display: block; font-family: var(--font-display); font-size: 18px; color: var(--rose); font-weight: 600; }
+
+/* MARQUEE */
+.marquee-strip { background: var(--rose); color: white; padding: 14px 0; overflow: hidden; white-space: nowrap; }
+.marquee-inner { display: inline-flex; gap: 60px; animation: marquee 18s linear infinite; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; font-weight: 400; }
+.marquee-inner span::before { content: '✦'; margin-right: 60px; color: var(--rose-soft); }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* SECTION HEADERS */
+.section-header { text-align: center; margin-bottom: 56px; }
+.section-tag { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 16px; }
+.section-title { font-family: var(--font-display); font-size: clamp(32px, 4vw, 52px); font-weight: 500; color: var(--dark); line-height: 1.15; }
+.section-title em { font-style: italic; color: var(--rose); }
+
+/* CATEGORIES */
+.categories { padding: 80px 5vw; background: white; }
+.cats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.cat-item { text-align: center; cursor: pointer; transition: transform 0.2s; }
+.cat-item:hover { transform: translateY(-4px); }
+.cat-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; margin-bottom: 12px; background: var(--rose-pale); }
+.cat-name { font-family: var(--font-display); font-size: 17px; font-weight: 500; color: var(--text); }
+.cat-count { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* PRODUCTS */
+.products-section { padding: 80px 5vw; background: var(--cream); }
+.filter-bar { display: flex; gap: 8px; justify-content: center; margin-bottom: 48px; flex-wrap: wrap; }
+.filter-btn { padding: 8px 24px; border: 1px solid var(--border); background: white; color: var(--muted); font-family: var(--font-body); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 2px; cursor: pointer; transition: all 0.2s; }
+.filter-btn:hover, .filter-btn.active { background: var(--rose); color: white; border-color: var(--rose); }
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+.product-card { background: white; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; cursor: pointer; }
+.product-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(155,45,90,0.12); }
+.product-img-wrap { position: relative; aspect-ratio: 4/3; overflow: hidden; background: var(--rose-pale); }
+.product-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.product-card:hover .product-img-wrap img { transform: scale(1.05); }
+.product-badge { position: absolute; top: 12px; left: 12px; background: var(--rose); color: white; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; }
+.product-badge.gold { background: var(--gold); }
+.product-wish { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; background: white; border: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; transition: transform 0.2s; }
+.product-wish:hover { transform: scale(1.15); }
+.product-info { padding: 16px 18px 20px; }
+.product-category { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 6px; }
+.product-name { font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--dark); margin-bottom: 4px; line-height: 1.2; }
+.product-desc { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+.product-footer { display: flex; align-items: center; justify-content: space-between; }
+.product-price { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--rose); }
+.btn-order { padding: 8px 18px; background: var(--rose); color: white; border: none; border-radius: 2px; font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+.btn-order:hover { background: var(--rose-light); }
+
+/* SERVICES */
+.services { background: var(--dark); padding: 60px 5vw; }
+.services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+.service-item { text-align: center; }
+.service-icon { width: 48px; height: 48px; margin: 0 auto 16px; border: 1px solid rgba(212,176,122,0.4); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.service-title { font-family: var(--font-display); font-size: 18px; color: white; font-weight: 500; margin-bottom: 6px; }
+.service-desc { font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+/* ABOUT */
+.about { padding: 100px 5vw; background: white; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+.about-img { position: relative; }
+.about-img img { width: 100%; border-radius: 4px; object-fit: cover; aspect-ratio: 3/4; }
+.about-tag-float { position: absolute; top: -20px; right: -20px; background: var(--rose); color: white; padding: 20px; text-align: center; border-radius: 4px; font-family: var(--font-display); }
+.about-tag-float .num { font-size: 32px; font-weight: 600; display: block; }
+.about-tag-float .lbl { font-size: 11px; opacity: 0.8; }
+.about-text .section-tag { text-align: left; }
+.about-text .section-title { text-align: left; }
+.about-body { font-size: 15px; line-height: 1.8; color: var(--muted); font-weight: 300; margin: 24px 0 32px; }
+.values-list { display: flex; flex-direction: column; gap: 14px; margin-top: 32px; }
+.value-item { display: flex; align-items: flex-start; gap: 14px; font-size: 14px; }
+.value-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); margin-top: 7px; flex-shrink: 0; }
+.value-item strong { color: var(--rose); font-weight: 500; }
+
+/* TESTIMONIALS */
+.testimonials { padding: 80px 5vw; background: var(--rose-pale); }
+.testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.testi-card { background: white; border: 1px solid var(--border); border-radius: 4px; padding: 28px; }
+.testi-stars { color: var(--gold); font-size: 14px; margin-bottom: 14px; letter-spacing: 2px; }
+.testi-text { font-family: var(--font-display); font-size: 18px; font-style: italic; color: var(--dark); line-height: 1.5; margin-bottom: 20px; }
+.testi-author { font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+
+/* CONTACT */
+.contact { padding: 80px 5vw; background: var(--cream); display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+.contact-info .section-title { text-align: left; }
+.contact-info .section-tag { text-align: left; }
+.contact-details { margin-top: 32px; display: flex; flex-direction: column; gap: 20px; }
+.contact-item { display: flex; gap: 16px; align-items: flex-start; }
+.contact-icon { width: 40px; height: 40px; background: var(--rose-pale); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.contact-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+.contact-val { font-size: 14px; color: var(--text); margin-top: 2px; }
+.contact-form-wrap { background: white; border: 1px solid var(--border); border-radius: 4px; padding: 36px; }
+.form-title { font-family: var(--font-display); font-size: 28px; font-weight: 500; color: var(--dark); margin-bottom: 6px; }
+.form-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-bottom: 8px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 2px; font-family: var(--font-body); font-size: 14px; color: var(--text); background: var(--cream); transition: border-color 0.2s; outline: none; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--rose); background: white; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.btn-submit { width: 100%; padding: 14px; background: var(--rose); color: white; border: none; border-radius: 2px; font-family: var(--font-body); font-size: 13px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.25s; margin-top: 6px; }
+.btn-submit:hover { background: var(--rose-light); }
+.form-success { background: #EAF3DE; color: #27500A; padding: 14px 18px; border-radius: 4px; font-size: 14px; margin-top: 16px; display: none; line-height: 1.5; }
+
+/* FOOTER */
+footer { background: var(--dark); color: white; padding: 60px 5vw 30px; }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 60px; margin-bottom: 48px; padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.footer-logo { font-family: var(--font-display); font-size: 28px; font-weight: 600; color: white; margin-bottom: 12px; }
+.footer-logo span { color: var(--gold); }
+.footer-desc { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.8; font-weight: 300; }
+.footer-col-title { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); font-weight: 500; margin-bottom: 20px; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-links a { font-size: 13px; color: rgba(255,255,255,0.5); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: white; }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: rgba(255,255,255,0.25); }
+/* secret admin trigger in footer */
+.footer-admin-trigger { cursor: pointer; user-select: none; opacity: 0; transition: opacity 0.3s; }
+.footer-admin-trigger:hover { opacity: 0.4; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(26,13,19,0.7); z-index: 999; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: white; border-radius: 4px; max-width: 520px; width: 90%; max-height: 90vh; overflow-y: auto; }
+.modal-header { padding: 24px 28px 0; display: flex; justify-content: space-between; align-items: flex-start; }
+.modal-title { font-family: var(--font-display); font-size: 26px; font-weight: 500; color: var(--dark); }
+.modal-product-ref { font-size: 12px; color: var(--gold); margin-top: 2px; }
+.modal-close { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--muted); }
+.modal-body { padding: 20px 28px 28px; }
+
+/* ADMIN LOGIN MODAL */
+.login-overlay { display: none; position: fixed; inset: 0; background: rgba(26,13,19,0.85); z-index: 500; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.login-overlay.open { display: flex; }
+.login-box { background: white; border-radius: 8px; width: 360px; padding: 48px 40px; text-align: center; box-shadow: 0 32px 80px rgba(26,13,19,0.3); }
+.login-logo { font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--rose); margin-bottom: 4px; }
+.login-logo span { color: var(--gold); }
+.login-sub { font-size: 12px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 36px; }
+.login-field { width: 100%; padding: 12px 16px; border: 1px solid var(--border); border-radius: 2px; font-family: var(--font-body); font-size: 14px; color: var(--text); background: var(--cream); outline: none; transition: border-color 0.2s; margin-bottom: 14px; text-align: center; letter-spacing: 0.1em; }
+.login-field:focus { border-color: var(--rose); background: white; }
+.login-btn { width: 100%; padding: 13px; background: var(--rose); color: white; border: none; border-radius: 2px; font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+.login-btn:hover { background: var(--rose-light); }
+.login-error { font-size: 12px; color: #A32D2D; margin-top: 12px; display: none; }
+.login-close { position: absolute; top: 16px; right: 20px; background: none; border: none; font-size: 20px; cursor: pointer; color: rgba(255,255,255,0.5); }
+
+/* ADMIN PANEL */
+.admin-overlay { display: none; position: fixed; inset: 0; background: var(--cream); z-index: 200; overflow-y: auto; }
+.admin-overlay.open { display: block; }
+.admin-topbar { background: var(--dark); color: white; padding: 16px 5vw; display: flex; align-items: center; justify-content: space-between; }
+.admin-logo { font-family: var(--font-display); font-size: 20px; color: white; }
+.admin-logo span { color: var(--gold); font-size: 12px; font-family: var(--font-body); margin-left: 8px; letter-spacing: 0.1em; text-transform: uppercase; }
+.admin-topbar-right { display: flex; gap: 12px; align-items: center; }
+.admin-body { padding: 32px 5vw; }
+.admin-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+.admin-metric { background: white; border: 1px solid var(--border); border-radius: 4px; padding: 20px 22px; }
+.admin-metric-label { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.admin-metric-val { font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--rose); }
+.admin-tabs { display: flex; gap: 4px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+.admin-tab { padding: 10px 20px; background: none; border: none; font-family: var(--font-body); font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+.admin-tab.active { color: var(--rose); border-bottom-color: var(--rose); font-weight: 500; }
+.admin-card { background: white; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+.admin-card-header { padding: 18px 22px; border-bottom: 1px solid var(--border); font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--dark); display: flex; justify-content: space-between; align-items: center; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-table th { padding: 12px 18px; text-align: left; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--cream); }
+.admin-table td { padding: 14px 18px; border-top: 1px solid var(--border); vertical-align: middle; color: var(--text); }
+.status-badge { display: inline-block; padding: 3px 10px; border-radius: 2px; font-size: 11px; font-weight: 500; }
+.status-pending { background: #FAEEDA; color: #633806; }
+.status-confirmed { background: #FBEAF0; color: #72243E; }
+.status-delivered { background: #EAF3DE; color: #27500A; }
+.status-cancelled { background: #FCEBEB; color: #791F1F; }
+.admin-select { padding: 5px 8px; border: 1px solid var(--border); border-radius: 2px; font-family: var(--font-body); font-size: 12px; color: var(--text); background: white; cursor: pointer; }
+.empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+.empty-state .empty-icon { font-size: 40px; display: block; margin-bottom: 12px; }
+.empty-state p { font-family: var(--font-display); font-size: 20px; font-style: italic; }
+.admin-btn-sm { padding: 6px 14px; background: var(--rose); color: white; border: none; border-radius: 2px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; font-family: var(--font-body); }
+.admin-btn-sm:hover { background: var(--rose-light); }
+.admin-btn-ghost { padding: 6px 14px; background: transparent; color: var(--rose); border: 1px solid var(--rose); border-radius: 2px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; font-family: var(--font-body); }
+.admin-notification { position: fixed; top: 80px; right: 24px; background: var(--dark); color: white; padding: 12px 20px; border-radius: 4px; font-size: 13px; z-index: 9999; opacity: 0; transform: translateY(-8px); transition: all 0.3s; pointer-events: none; }
+.admin-notification.show { opacity: 1; transform: translateY(0); }
+
+/* PRODUTO FORM no admin */
+.admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px 22px; }
+.admin-form-grid label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 500; display: block; margin-bottom: 4px; }
+.admin-form-grid input, .admin-form-grid select, .admin-form-grid textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 2px; font-family: var(--font-body); font-size: 13px; color: var(--text); background: var(--cream); outline: none; }
+.admin-form-grid input:focus, .admin-form-grid select:focus { border-color: var(--rose); background: white; }
+.admin-form-full { grid-column: 1 / -1; }
+
+/* DB STATUS INDICATOR */
+.db-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.5); }
+.db-dot { width: 6px; height: 6px; border-radius: 50%; background: #639922; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+@media(max-width:768px){
+  .hero { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+  .cats-grid { grid-template-columns: repeat(3,1fr); }
+  .services-grid { grid-template-columns: repeat(2,1fr); }
+  .testi-grid { grid-template-columns: 1fr; }
+  .about { grid-template-columns: 1fr; }
+  .contact { grid-template-columns: 1fr; }
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
+  .admin-metrics { grid-template-columns: repeat(2,1fr); }
+  .form-row { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .admin-form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV — sem botão admin visível -->
+<nav>
+  <a href="#" class="nav-logo">Kinda <span>Brilhos</span></a>
+  <ul class="nav-links">
+    <li><a href="#produtos">Produtos</a></li>
+    <li><a href="#sobre">Sobre nós</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="#contacto" class="btn-nav">Encomendar</a>
+    <button class="btn-nav" onclick="openLoginModal()" style="background:transparent;border:1px solid var(--rose);color:var(--rose)" title="Painel Admin">⚙ Admin</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="hero-tag">Bijuterias & Acessórios · Rangel, Luanda</div>
+    <h1>Porque toda <em>kinda</em> merece brilhar</h1>
+    <p class="hero-sub">Bijuterias elegantes e acessórios de moda feminina com qualidade garantida e preços justos para a mulher angolana.</p>
+    <div class="hero-cta">
+      <a href="#produtos" class="btn-primary">Ver coleção</a>
+      <a href="#contacto" class="btn-secondary">Fazer encomenda</a>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-val">+100</div><div class="stat-label">Produtos</div></div>
+      <div><div class="stat-val" id="stat-orders">0</div><div class="stat-label">Encomendas</div></div>
+      <div><div class="stat-val">2026</div><div class="stat-label">Fundada</div></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <img class="hero-img" src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&q=80" alt="Coleção Kinda Brilhos" onerror="this.style.background='#EDD0DC'">
+    <div class="hero-badge"><strong>EIRL Legalizada</strong>NIF: 5001234567</div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-inner">
+    <span>Brincos</span><span>Colares</span><span>Pulseiras</span><span>Anéis</span><span>Bolsas</span><span>Acessórios de cabelo</span><span>Embrulho gratuito</span><span>Encomendas especiais</span>
+    <span>Brincos</span><span>Colares</span><span>Pulseiras</span><span>Anéis</span><span>Bolsas</span><span>Acessórios de cabelo</span><span>Embrulho gratuito</span><span>Encomendas especiais</span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="categories" id="categorias">
+  <div class="section-header">
+    <div class="section-tag">Navegar por categoria</div>
+    <h2 class="section-title">A nossa <em>coleção</em></h2>
+  </div>
+  <div class="cats-grid">
+    <div class="cat-item" onclick="filterProducts('brincos')"><img class="cat-img" src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=400&q=80" alt="Brincos" onerror="this.style.background='#F7E8EF'"><div class="cat-name">Brincos</div><div class="cat-count">8 modelos</div></div>
+    <div class="cat-item" onclick="filterProducts('colares')"><img class="cat-img" src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=400&q=80" alt="Colares" onerror="this.style.background='#F7E8EF'"><div class="cat-name">Colares</div><div class="cat-count">6 modelos</div></div>
+    <div class="cat-item" onclick="filterProducts('pulseiras')"><img class="cat-img" src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=400&q=80" alt="Pulseiras" onerror="this.style.background='#F7E8EF'"><div class="cat-name">Pulseiras</div><div class="cat-count">7 modelos</div></div>
+    <div class="cat-item" onclick="filterProducts('cabelo')"><img class="cat-img" src="https://images.unsplash.com/photo-1522338242992-e1a54906a8da?w=400&q=80" alt="Cabelo" onerror="this.style.background='#F7E8EF'"><div class="cat-name">Cabelo</div><div class="cat-count">5 modelos</div></div>
+    <div class="cat-item" onclick="filterProducts('bolsas')"><img class="cat-img" src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=400&q=80" alt="Bolsas" onerror="this.style.background='#F7E8EF'"><div class="cat-name">Bolsas</div><div class="cat-count">4 modelos</div></div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="produtos">
+  <div class="section-header">
+    <div class="section-tag">Disponível agora</div>
+    <h2 class="section-title">Produtos em <em>destaque</em></h2>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProducts('todos',this)">Todos</button>
+    <button class="filter-btn" onclick="filterProducts('brincos',this)">Brincos</button>
+    <button class="filter-btn" onclick="filterProducts('colares',this)">Colares</button>
+    <button class="filter-btn" onclick="filterProducts('pulseiras',this)">Pulseiras</button>
+    <button class="filter-btn" onclick="filterProducts('cabelo',this)">Cabelo</button>
+    <button class="filter-btn" onclick="filterProducts('bolsas',this)">Bolsas</button>
+  </div>
+  <div class="products-grid" id="products-grid"></div>
+</section>
+
+<!-- SERVICES -->
+<section class="services">
+  <div class="services-grid">
+    <div class="service-item"><div class="service-icon">🎁</div><div class="service-title">Embrulho gratuito</div><div class="service-desc">Todas as encomendas incluem embrulho de presente sem custo adicional</div></div>
+    <div class="service-item"><div class="service-icon">⏱️</div><div class="service-title">Reserva 24h</div><div class="service-desc">Reserve o seu produto por 24 horas enquanto trata do pagamento</div></div>
+    <div class="service-item"><div class="service-icon">✨</div><div class="service-title">Limpeza de bijuterias</div><div class="service-desc">Serviço gratuito de limpeza para peças compradas na nossa loja</div></div>
+    <div class="service-item"><div class="service-icon">📦</div><div class="service-title">Encomendas especiais</div><div class="service-desc">Peças personalizadas para eventos, casamentos e datas especiais</div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="sobre">
+  <div class="about-img"></div>
+  </div>
+  <div class="about-text">
+    <div class="section-tag">A nossa história</div>
+    <h2 class="section-title">Uma loja feita <em>com amor</em></h2>
+    <p class="about-body">A Kinda Brilhos nasceu em 2026 no coração do Rangel, Luanda. O nome vem do kimbundu — <em>kinda</em> significa "delicada" — e a missão é simples: oferecer bijuterias bonitas e acessórios de moda que aumentem a auto-estima de cada mulher angolana, com preços justos e atendimento de coração.</p>
+    <p class="about-body" style="margin-top:-12px">Somos uma empresa legalizada (EIRL), com NIF 5001234567 e Alvará nº 2026/RANG/0089, comprometida com a honestidade, qualidade e o respeito por cada cliente.</p>
+    <div class="values-list">
+      <div class="value-item"><div class="value-dot"></div><div><strong>Honestidade</strong> — preços justos, sem surpresas</div></div>
+      <div class="value-item"><div class="value-dot"></div><div><strong>Qualidade</strong> — peças bonitas que duram</div></div>
+      <div class="value-item"><div class="value-dot"></div><div><strong>Respeito</strong> — cada cliente tratada com carinho</div></div>
+      <div class="value-item"><div class="value-dot"></div><div><strong>Pontualidade</strong> — abrimos sempre à hora</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="section-header">
+    <div class="section-tag">O que dizem de nós</div>
+    <h2 class="section-title">Clientes <em>satisfeitas</em></h2>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card"><div class="testi-stars">★★★★★</div><div class="testi-text">"Comprei um colar e ficou lindo! O embrulho é uma graça, parece que comprei numa boutique cara."</div><div class="testi-author">— Ana M., Rangel</div></div>
+    <div class="testi-card"><div class="testi-stars">★★★★★</div><div class="testi-text">"Atendimento muito simpático e os preços são super acessíveis. Recomendo a todas as minhas amigas!"</div><div class="testi-author">— Fátima K., Sambizanga</div></div>
+    <div class="testi-card"><div class="testi-stars">★★★★★</div><div class="testi-text">"Fiz uma encomenda especial para o meu casamento e ficou perfeito. A Samara atendeu-me muito bem."</div><div class="testi-author">— Conceição L., Rangel</div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contacto">
+  <div class="contact-info">
+    <div class="section-tag">Fale connosco</div>
+    <h2 class="section-title">Faça a sua <em>encomenda</em></h2>
+    <div class="contact-details">
+      <div class="contact-item"><div class="contact-icon">📍</div><div><div class="contact-label">Localização</div><div class="contact-val">Rua do Rangel, nº 123<br>Município do Rangel, Luanda</div></div></div>
+      <div class="contact-item"><div class="contact-icon">📱</div><div><div class="contact-label">WhatsApp / Chamada</div><div class="contact-val">+244 923 000 000</div></div></div>
+      <div class="contact-item"><div class="contact-icon">🕐</div><div><div class="contact-label">Horário</div><div class="contact-val">Segunda a Sábado: 8h – 18h<br>Domingo: 9h – 13h</div></div></div>
+      <div class="contact-item"><div class="contact-icon">✉️</div><div><div class="contact-label">Email</div><div class="contact-val">kindabrilhos@gmail.com</div></div></div>
+    </div>
+  </div>
+  <div class="contact-form-wrap">
+    <div class="form-title">Encomendar agora</div>
+    <div class="form-sub">Preencha o formulário e entraremos em contacto consigo em menos de 2 horas.</div>
+    <div class="form-row">
+      <div class="form-group"><label>O seu nome *</label><input type="text" id="f-name" placeholder="Ex: Ana Silva"></div>
+      <div class="form-group"><label>Telefone / WhatsApp *</label><input type="text" id="f-phone" placeholder="+244 9xx xxx xxx"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Produto desejado *</label>
+        <select id="f-product">
+          <option value="">Selecionar...</option>
+          <option>Brincos dourados elegantes — 2.500 Kz</option>
+          <option>Brincos argola grandes — 3.000 Kz</option>
+          <option>Colar pérolas — 3.500 Kz</option>
+          <option>Colar corrente dourada — 4.000 Kz</option>
+          <option>Conjunto colar + brincos — 5.500 Kz</option>
+          <option>Pulseira trançada — 1.800 Kz</option>
+          <option>Pulseira de missangas — 1.200 Kz</option>
+          <option>Anel ajustável — 1.500 Kz</option>
+          <option>Gancho decorado — 1.200 Kz</option>
+          <option>Bandolete floral — 2.000 Kz</option>
+          <option>Bolsa de mão — 8.000 Kz</option>
+          <option>Encomenda especial / personalizada</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Quantidade</label><input type="number" id="f-qty" value="1" min="1"></div>
+    </div>
+    <div class="form-group"><label>Bairro / Zona de entrega</label><input type="text" id="f-zone" placeholder="Ex: Rangel, Cazenga, Sambizanga..."></div>
+    <div class="form-group"><label>Observações (cor, tamanho, ocasião...)</label><textarea id="f-obs" rows="3" placeholder="Ex: quero em dourado, é para um presente de aniversário..."></textarea></div>
+    <button class="btn-submit" onclick="submitMainForm()">Enviar encomenda ✦</button>
+    <div class="form-success" id="main-success">✅ Encomenda recebida! A nossa equipa vai contactar você pelo WhatsApp em breve. Obrigada por escolher a Kinda Brilhos!</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">Kinda <span>Brilhos</span></div>
+      <p class="footer-desc">Bijuterias e acessórios de moda feminina em Luanda. EIRL legalizada. NIF 5001234567 · Alvará 2026/RANG/0089.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Produtos</div>
+      <ul class="footer-links">
+        <li><a href="#produtos">Brincos</a></li>
+        <li><a href="#produtos">Colares</a></li>
+        <li><a href="#produtos">Pulseiras</a></li>
+        <li><a href="#produtos">Bolsas</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Informação</div>
+      <ul class="footer-links">
+        <li><a href="#sobre">Sobre nós</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+        <li><a href="#contacto">Encomendas</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Kinda Brilhos EIRL · Rangel, Luanda, Angola</span>
+    <!-- Acesso admin discreto — apenas administrador sabe clicar aqui -->
+    <span class="footer-admin-trigger" onclick="openLoginModal()" title="">"porque toda kinda merece brilhar"</span>
+  </div>
+</footer>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-product-name">Encomendar produto</div>
+        <div class="modal-product-ref" id="modal-product-price"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>Nome *</label><input type="text" id="m-name" placeholder="O seu nome"></div>
+        <div class="form-group"><label>Telefone *</label><input type="text" id="m-phone" placeholder="+244 9xx xxx xxx"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Zona / Bairro</label><input type="text" id="m-zone" placeholder="Ex: Rangel"></div>
+        <div class="form-group"><label>Quantidade</label><input type="number" id="m-qty" value="1" min="1"></div>
+      </div>
+      <div class="form-group"><label>Observações</label><textarea id="m-obs" rows="2" placeholder="Cor, tamanho, é para presente..."></textarea></div>
+      <button class="btn-submit" onclick="submitModal()">Confirmar encomenda</button>
+      <div class="form-success" id="modal-success">✅ Encomenda registada! Entraremos em contacto consigo. Obrigada!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box" style="position:relative">
+    <button class="login-close" onclick="closeLoginModal()">✕</button>
+    <div class="login-logo">Kinda <span>Brilhos</span></div>
+    <div class="login-sub">Acesso restrito — Administração</div>
+    <input class="login-field" type="password" id="admin-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkLogin()">
+    <button class="login-btn" onclick="checkLogin()">Entrar no painel</button>
+    <div class="login-error" id="login-error">Senha incorrecta. Tente novamente.</div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-overlay" id="admin-panel">
+  <div class="admin-topbar">
+    <div class="admin-logo">Kinda <span style="color:var(--gold)">Brilhos</span> <span>Painel de Gestão</span></div>
+    <div class="admin-topbar-right">
+      <div class="db-status"><div class="db-dot"></div><span>Base de dados activa</span></div>
+      <button class="admin-btn-ghost" style="color:rgba(255,255,255,0.6);border-color:rgba(255,255,255,0.2)" onclick="exportCSV()">Exportar CSV</button>
+      <button class="admin-btn-ghost" style="color:rgba(255,255,255,0.6);border-color:rgba(255,255,255,0.2)" onclick="logoutAdmin()">Sair</button>
+    </div>
+  </div>
+  <div class="admin-body">
+    <div class="admin-metrics">
+      <div class="admin-metric"><div class="admin-metric-label">Encomendas recebidas</div><div class="admin-metric-val" id="a-total">0</div></div>
+      <div class="admin-metric"><div class="admin-metric-label">Clientes únicos</div><div class="admin-metric-val" id="a-clients">0</div></div>
+      <div class="admin-metric"><div class="admin-metric-label">Pendentes</div><div class="admin-metric-val" id="a-pending" style="color:#BA7517">0</div></div>
+      <div class="admin-metric"><div class="admin-metric-label">Entregues</div><div class="admin-metric-val" id="a-delivered" style="color:#639922">0</div></div>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="adminTab(this,'a-orders')">📦 Encomendas</button>
+      <button class="admin-tab" onclick="adminTab(this,'a-products')">💍 Produtos</button>
+      <button class="admin-tab" onclick="adminTab(this,'a-finance')">💰 Finanças</button>
+      <button class="admin-tab" onclick="adminTab(this,'a-team')">👥 Equipa</button>
+    </div>
+
+    <!-- ENCOMENDAS -->
+    <div id="a-orders">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          Encomendas recebidas
+          <div style="display:flex;gap:8px">
+            <select id="filter-status" onchange="renderOrdersTable()" style="padding:6px 10px;border:1px solid var(--border);border-radius:2px;font-size:12px;font-family:var(--font-body)">
+              <option value="">Todos os estados</option>
+              <option>Pendente</option>
+              <option>Confirmado</option>
+              <option>Entregue</option>
+              <option>Cancelado</option>
+            </select>
+            <button class="admin-btn-sm" onclick="clearAllOrders()">Limpar todas</button>
+          </div>
+        </div>
+        <div id="orders-table-wrap"><div class="empty-state"><span class="empty-icon">📭</span><p>Ainda não há encomendas registadas.</p></div></div>
+      </div>
+    </div>
+
+    <!-- PRODUTOS (gestão) -->
+    <div id="a-products" style="display:none">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          Gestão de produtos
+          <button class="admin-btn-sm" onclick="showAddProduct()">+ Adicionar produto</button>
+        </div>
+        <div id="admin-add-product-form" style="display:none">
+          <div class="admin-form-grid">
+            <div><label>Nome do produto *</label><input type="text" id="np-name" placeholder="Ex: Brincos de prata"></div>
+            <div><label>Categoria *</label><select id="np-cat"><option value="brincos">Brincos</option><option value="colares">Colares</option><option value="pulseiras">Pulseiras</option><option value="cabelo">Cabelo</option><option value="bolsas">Bolsas</option></select></div>
+            <div><label>Preço (Kz) *</label><input type="number" id="np-price" placeholder="Ex: 3500"></div>
+            <div><label>Stock</label><input type="number" id="np-stock" placeholder="Ex: 20" value="10"></div>
+            <div class="admin-form-full"><label>Descrição</label><input type="text" id="np-desc" placeholder="Descrição curta do produto"></div>
+            <div class="admin-form-full"><label>URL da imagem</label><input type="text" id="np-img" placeholder="https://images.unsplash.com/..."></div>
+            <div class="admin-form-full"><label>Badge (opcional)</label><input type="text" id="np-badge" placeholder="Ex: Destaque, Novo, Promoção"></div>
+            <div class="admin-form-full" style="display:flex;gap:10px;padding-bottom:8px">
+              <button class="admin-btn-sm" onclick="saveNewProduct()">Guardar produto</button>
+              <button class="admin-btn-ghost" onclick="hideAddProduct()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+        <div id="products-admin-wrap"></div>
+      </div>
+    </div>
+
+    <!-- FINANÇAS -->
+    <div id="a-finance" style="display:none">
+      <div class="admin-card">
+        <div class="admin-card-header">Resumo financeiro mensal</div>
+        <table class="admin-table">
+          <tr><th>Item</th><th>Valor</th><th>Tipo</th></tr>
+          <tr><td>Receita bruta estimada</td><td style="color:#27500A;font-weight:500">450.000 Kz</td><td><span class="status-badge status-delivered">Receita</span></td></tr>
+          <tr><td>Salários (4 funcionárias)</td><td>120.000 Kz</td><td><span class="status-badge status-pending">Despesa fixa</span></td></tr>
+          <tr><td>Reposição de stock</td><td>150.000 Kz</td><td><span class="status-badge status-pending">Despesa variável</span></td></tr>
+          <tr><td>Renda do espaço</td><td>50.000 Kz</td><td><span class="status-badge status-pending">Despesa fixa</span></td></tr>
+          <tr><td>Água e electricidade</td><td>20.000 Kz</td><td><span class="status-badge status-pending">Despesa fixa</span></td></tr>
+          <tr><td>Outras despesas gerais</td><td>10.000 Kz</td><td><span class="status-badge status-pending">Despesa variável</span></td></tr>
+          <tr><td><strong>Lucro bruto estimado</strong></td><td style="color:var(--rose);font-weight:500"><strong>100.000 Kz</strong></td><td><span class="status-badge status-confirmed">Lucro</span></td></tr>
+          <tr><td>Ponto de equilíbrio</td><td>333.333 Kz/mês</td><td>—</td></tr>
+          <tr><td>Capital inicial afecto</td><td>3.000.000 Kz</td><td>—</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- EQUIPA -->
+    <div id="a-team" style="display:none">
+      <div class="admin-card">
+        <div class="admin-card-header">Equipa Kinda Brilhos</div>
+        <table class="admin-table">
+          <tr><th>Cargo</th><th>Funcionária</th><th>Salário mensal</th><th>Estado</th></tr>
+          <tr><td>Gerente</td><td>Samara Alberto</td><td>30.000 Kz</td><td><span class="status-badge status-delivered">Activo</span></td></tr>
+          <tr><td>Vendedora</td><td>A designar</td><td>30.000 Kz</td><td><span class="status-badge status-pending">Em recrutamento</span></td></tr>
+          <tr><td>Vendedora</td><td>A designar</td><td>30.000 Kz</td><td><span class="status-badge status-pending">Em recrutamento</span></td></tr>
+          <tr><td>Caixa</td><td>A designar</td><td>30.000 Kz</td><td><span class="status-badge status-pending">Em recrutamento</span></td></tr>
+          <tr><td colspan="2"><strong>Total mensal</strong></td><td><strong>120.000 Kz</strong></td><td>—</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICAÇÃO -->
+<div class="admin-notification" id="admin-notif"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// BASE DE DADOS — Firebase Firestore + localStorage (fallback)
+// Se o Firebase estiver configurado, os dados ficam
+// sincronizados em tempo real entre todos os dispositivos.
+// Caso contrário, usa localStorage como fallback local.
+// ══════════════════════════════════════════════
+
+const DB_KEY_ORDERS   = 'kb_orders_v2';
+const DB_KEY_PRODUCTS = 'kb_products_v2';
+const ADMIN_PASS      = 'kinda2026'; // ← MUDE ESTA SENHA
+
+let orders   = JSON.parse(localStorage.getItem(DB_KEY_ORDERS)   || '[]');
+let products = JSON.parse(localStorage.getItem(DB_KEY_PRODUCTS) || 'null');
+
+// Ligar listeners Firebase assim que o SDK estiver pronto
+window.addEventListener('fb-ready', () => {
+  if(!window._fb) return;
+
+  // Listener em tempo real — encomendas
+  window._fb.listenOrders(data => {
+    orders = data;
+    localStorage.setItem(DB_KEY_ORDERS, JSON.stringify(orders));
+    updateStatCounters();
+    if(document.getElementById('admin-panel').classList.contains('open')){
+      renderOrdersTable();
+      updateAdminMetrics();
+    }
+  });
+
+  // Listener em tempo real — produtos
+  window._fb.listenProducts(data => {
+    products = data;
+    localStorage.setItem(DB_KEY_PRODUCTS, JSON.stringify(products));
+    renderProducts(currentFilter);
+    if(document.getElementById('admin-panel').classList.contains('open')){
+      renderProductsAdmin();
+    }
+  });
+
+  // Actualizar indicador de BD no painel admin
+  const dot = document.querySelector('.db-dot');
+  const lbl = document.querySelector('.db-status span');
+  if(dot && lbl){
+    dot.style.background = (window._fbAvailable) ? '#639922' : '#BA7517';
+    lbl.textContent = (window._fbAvailable) ? 'Firebase activo ☁️' : 'Modo offline (localStorage)';
+  }
+});
+
+const DEFAULT_PRODUCTS = [
+  {id:1, name:'Brincos dourados elegantes', cat:'brincos', price:2500, desc:'Brincos em banho dourado, perfeitos para o dia a dia ou ocasiões especiais.', img:'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=500&q=80', badge:'Destaque', stock:20},
+  {id:2, name:'Brincos argola grandes',     cat:'brincos', price:3000, desc:'Argolas clássicas de tamanho médio, elegantes e versáteis.',                   img:'https://images.unsplash.com/photo-1617038220319-276d3cfab638?w=500&q=80', badge:'',        stock:15},
+  {id:3, name:'Colar pérolas fashion',      cat:'colares', price:3500, desc:'Colar de pérolas sintéticas de alta qualidade, sofisticado e moderno.',         img:'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500&q=80', badge:'Mais pedido', stock:12},
+  {id:4, name:'Colar corrente dourada',     cat:'colares', price:4000, desc:'Corrente fina dourada, delicada e elegante para usar sozinha ou em conjunto.',   img:'https://images.unsplash.com/photo-1506630448388-4e683c67ddb0?w=500&q=80', badge:'',        stock:18},
+  {id:5, name:'Conjunto colar + brincos',   cat:'colares', price:5500, desc:'Conjunto completo combinado, ideal para presente ou ocasião especial.',           img:'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=500&q=80', badge:'Promoção', stock:8},
+  {id:6, name:'Pulseira trançada',          cat:'pulseiras', price:1800, desc:'Pulseira trançada em fios metálicos, leve e confortável no pulso.',            img:'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=500&q=80', badge:'',        stock:25},
+  {id:7, name:'Pulseira de missangas',      cat:'pulseiras', price:1200, desc:'Pulseira colorida de missangas artesanais, alegre e vibrante.',                img:'https://images.unsplash.com/photo-1543294001-f7cd5d7fb516?w=500&q=80', badge:'',          stock:30},
+  {id:8, name:'Gancho decorado',            cat:'cabelo',  price:1200, desc:'Gancho de cabelo decorado com pedras e flores, perfeito para qualquer penteado.',img:'https://images.unsplash.com/photo-1522338242992-e1a54906a8da?w=500&q=80', badge:'',         stock:22},
+  {id:9, name:'Bandolete floral',           cat:'cabelo',  price:2000, desc:'Bandolete com flores aplicadas, ideal para festas e eventos.',                   img:'https://images.unsplash.com/photo-1576871337622-98d48d1cf531?w=500&q=80', badge:'',         stock:14},
+  {id:10,name:'Anel ajustável',             cat:'pulseiras', price:1500, desc:'Anel dourado ajustável, serve todos os tamanhos de dedo.',                     img:'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=500&q=80', badge:'',         stock:20},
+  {id:11,name:'Bolsa de mão elegante',      cat:'bolsas',  price:8000, desc:'Mini bolsa de mão em couro sintético, espaçosa e sofisticada.',                  img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500&q=80', badge:'Premium',   stock:6},
+  {id:12,name:'Bolsa de ombro fashion',     cat:'bolsas',  price:9500, desc:'Bolsa de ombro com alça ajustável, espaçosa e moderna.',                         img:'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=500&q=80', badge:'Novo',    stock:5},
+];
+
+if(!products){ products = DEFAULT_PRODUCTS; saveProducts(); }
+
+function saveOrders()  { localStorage.setItem(DB_KEY_ORDERS,   JSON.stringify(orders)); }
+function saveProducts(){ localStorage.setItem(DB_KEY_PRODUCTS, JSON.stringify(products)); }
+
+// ── FIREBASE HELPERS ──
+async function fbSaveOrder(order) {
+  if(window._fb && window._fbAvailable) {
+    const docId = await window._fb.saveOrder(order);
+    if(docId) order._docId = docId;
+  }
+}
+async function fbDeleteOrder(order) {
+  if(window._fb && window._fbAvailable && order._docId)
+    await window._fb.removeOrder(order._docId);
+}
+async function fbUpdateOrder(order) {
+  if(window._fb && window._fbAvailable && order._docId)
+    await window._fb.updateOrderField(order._docId, order);
+}
+function fmt(n){ return Number(n).toLocaleString('pt-AO') + ' Kz'; }
+
+// ── PRODUTOS FRONT ──
+let selectedProduct = null;
+let currentFilter = 'todos';
+
+function renderProducts(cat){
+  currentFilter = cat || currentFilter;
+  const grid = document.getElementById('products-grid');
+  const list = currentFilter === 'todos' ? products : products.filter(p => p.cat === currentFilter);
+  grid.innerHTML = list.map(p => `
+    <div class="product-card" data-cat="${p.cat}">
+      <div class="product-img-wrap">
+        <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.background='#F7E8EF'">
+        ${p.badge ? `<span class="product-badge${p.badge==='Premium'||p.badge==='Novo'?' gold':''}">${p.badge}</span>` : ''}
+        <button class="product-wish" onclick="event.stopPropagation()">♡</button>
+      </div>
+      <div class="product-info">
+        <div class="product-category">${p.cat.charAt(0).toUpperCase()+p.cat.slice(1)}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <div class="product-price">${fmt(p.price)}</div>
+          <button class="btn-order" onclick="openOrderModal(${p.id})">Encomendar</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat, btn){
+  if(btn){
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  renderProducts(cat);
+  if(btn) document.getElementById('produtos').scrollIntoView({behavior:'smooth'});
+}
+
+// ── MODAIS ENCOMENDA ──
+function openOrderModal(id){
+  selectedProduct = products.find(p => p.id === id);
+  document.getElementById('modal-product-name').textContent = selectedProduct.name;
+  document.getElementById('modal-product-price').textContent = fmt(selectedProduct.price);
+  document.getElementById('modal-success').style.display = 'none';
+  ['m-name','m-phone','m-zone','m-obs'].forEach(f => document.getElementById(f).value = '');
+  document.getElementById('m-qty').value = 1;
+  document.getElementById('order-modal').classList.add('open');
+}
+function closeModal(){ document.getElementById('order-modal').classList.remove('open'); }
+
+function submitModal(){
+  const name  = document.getElementById('m-name').value.trim();
+  const phone = document.getElementById('m-phone').value.trim();
+  if(!name || !phone){ alert('Por favor preencha o nome e o telefone.'); return; }
+  addOrder({
+    client: name, phone,
+    zone:    document.getElementById('m-zone').value.trim(),
+    product: selectedProduct.name,
+    price:   selectedProduct.price,
+    qty:     parseInt(document.getElementById('m-qty').value) || 1,
+    obs:     document.getElementById('m-obs').value.trim(),
+  });
+  document.getElementById('modal-success').style.display = 'block';
+}
+
+function submitMainForm(){
+  const name    = document.getElementById('f-name').value.trim();
+  const phone   = document.getElementById('f-phone').value.trim();
+  const product = document.getElementById('f-product').value;
+  if(!name || !phone || !product){ alert('Por favor preencha o nome, telefone e produto desejado.'); return; }
+  addOrder({
+    client: name, phone,
+    zone:    document.getElementById('f-zone').value.trim(),
+    product: product,
+    price:   0,
+    qty:     parseInt(document.getElementById('f-qty').value) || 1,
+    obs:     document.getElementById('f-obs').value.trim(),
+  });
+  document.getElementById('main-success').style.display = 'block';
+}
+
+async function addOrder(data){
+  const order = {
+    id:     Date.now(),
+    date:   new Date().toLocaleDateString('pt-AO'),
+    time:   new Date().toLocaleTimeString('pt-AO', {hour:'2-digit',minute:'2-digit'}),
+    status: 'Pendente',
+    ...data
+  };
+  orders.push(order);
+  saveOrders();
+  await fbSaveOrder(order); // ← guarda no Firebase
+  updateStatCounters();
+  if(document.getElementById('admin-panel').classList.contains('open')){
+    renderOrdersTable();
+    updateAdminMetrics();
+  }
+}
+
+// ── ADMIN LOGIN ──
+function openLoginModal(){
+  document.getElementById('admin-pass').value = '';
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('login-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('admin-pass').focus(), 100);
+}
+function closeLoginModal(){ document.getElementById('login-overlay').classList.remove('open'); }
+
+function checkLogin(){
+  const pass = document.getElementById('admin-pass').value;
+  if(pass === ADMIN_PASS){
+    closeLoginModal();
+    openAdmin();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('admin-pass').value = '';
+    document.getElementById('admin-pass').focus();
+  }
+}
+
+// ── ADMIN PANEL ──
+function openAdmin(){
+  document.getElementById('admin-panel').classList.add('open');
+  renderOrdersTable();
+  updateAdminMetrics();
+  renderProductsAdmin();
+}
+function closeAdmin(){ document.getElementById('admin-panel').classList.remove('open'); }
+function logoutAdmin(){
+  closeAdmin();
+  showNotif('Sessão terminada com sucesso.');
+}
+
+function updateAdminMetrics(){
+  document.getElementById('a-total').textContent     = orders.length;
+  document.getElementById('a-clients').textContent   = [...new Set(orders.map(o => o.phone))].length;
+  document.getElementById('a-pending').textContent   = orders.filter(o => o.status === 'Pendente').length;
+  document.getElementById('a-delivered').textContent = orders.filter(o => o.status === 'Entregue').length;
+}
+
+function updateStatCounters(){
+  document.getElementById('stat-orders').textContent = orders.length;
+}
+
+function renderOrdersTable(){
+  const wrap = document.getElementById('orders-table-wrap');
+  const filterVal = document.getElementById('filter-status')?.value || '';
+  let list = filterVal ? orders.filter(o => o.status === filterVal) : orders;
+  list = [...list].reverse();
+  if(list.length === 0){
+    wrap.innerHTML = '<div class="empty-state"><span class="empty-icon">📭</span><p>Ainda não há encomendas registadas.</p></div>';
+    return;
+  }
+  wrap.innerHTML = `<table class="admin-table">
+    <tr><th>Data / Hora</th><th>Cliente</th><th>Produto</th><th>Qtd</th><th>Preço</th><th>Estado</th><th></th></tr>
+    ${list.map(o => `<tr>
+      <td style="color:var(--muted);font-size:12px">${o.date}<br>${o.time||''}</td>
+      <td><strong>${o.client}</strong><br><span style="color:var(--muted);font-size:11px">${o.phone}</span>${o.zone?`<br><span style="color:var(--muted);font-size:11px">📍 ${o.zone}</span>`:''}</td>
+      <td>${o.product}${o.obs?`<br><span style="color:var(--muted);font-size:11px;font-style:italic">${o.obs}</span>`:''}</td>
+      <td>${o.qty}</td>
+      <td>${o.price > 0 ? fmt(o.price * o.qty) : '—'}</td>
+      <td><select class="admin-select" onchange="changeStatus(${o.id},this.value)">
+        <option ${o.status==='Pendente'  ?'selected':''}>Pendente</option>
+        <option ${o.status==='Confirmado'?'selected':''}>Confirmado</option>
+        <option ${o.status==='Entregue'  ?'selected':''}>Entregue</option>
+        <option ${o.status==='Cancelado' ?'selected':''}>Cancelado</option>
+      </select></td>
+      <td><button onclick="deleteOrder(${o.id})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px" title="Apagar">🗑</button></td>
+    </tr>`).join('')}
+  </table>`;
+}
+
+async function changeStatus(id, status){
+  const o = orders.find(x => x.id === id);
+  if(o){ o.status = status; saveOrders(); await fbUpdateOrder(o); updateAdminMetrics(); showNotif('Estado actualizado para: ' + status); }
+}
+
+async function deleteOrder(id){
+  if(!confirm('Apagar esta encomenda?')) return;
+  const o = orders.find(x => x.id === id);
+  orders = orders.filter(o => o.id !== id);
+  saveOrders();
+  if(o) await fbDeleteOrder(o);
+  renderOrdersTable();
+  updateAdminMetrics();
+  updateStatCounters();
+}
+
+async function clearAllOrders(){
+  if(!confirm('Apagar TODAS as encomendas? Esta acção é irreversível.')) return;
+  if(window._fb && window._fbAvailable){
+    await Promise.all(orders.filter(o=>o._docId).map(o => window._fb.removeOrder(o._docId)));
+  }
+  orders = [];
+  saveOrders();
+  renderOrdersTable();
+  updateAdminMetrics();
+  updateStatCounters();
+}
+
+// ── GESTÃO DE PRODUTOS ──
+function renderProductsAdmin(){
+  const wrap = document.getElementById('products-admin-wrap');
+  wrap.innerHTML = `<table class="admin-table">
+    <tr><th>Produto</th><th>Categoria</th><th>Preço</th><th>Stock</th><th></th></tr>
+    ${products.map(p => `<tr>
+      <td><strong>${p.name}</strong>${p.badge?` <span class="status-badge status-confirmed" style="font-size:10px">${p.badge}</span>`:''}</td>
+      <td>${p.cat.charAt(0).toUpperCase()+p.cat.slice(1)}</td>
+      <td>${fmt(p.price)}</td>
+      <td><input type="number" value="${p.stock}" min="0" style="width:60px;padding:4px 6px;border:1px solid var(--border);border-radius:2px;font-family:var(--font-body)" onchange="updateStock(${p.id},this.value)"></td>
+      <td><button onclick="deleteProduct(${p.id})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px" title="Remover">🗑</button></td>
+    </tr>`).join('')}
+  </table>`;
+}
+
+function showAddProduct(){ document.getElementById('admin-add-product-form').style.display = 'block'; }
+function hideAddProduct(){ document.getElementById('admin-add-product-form').style.display = 'none'; }
+
+function saveNewProduct(){
+  const name  = document.getElementById('np-name').value.trim();
+  const price = parseInt(document.getElementById('np-price').value);
+  if(!name || !price){ alert('Nome e preço são obrigatórios.'); return; }
+  const newP = {
+    id:    Date.now(),
+    name,
+    cat:   document.getElementById('np-cat').value,
+    price,
+    desc:  document.getElementById('np-desc').value.trim() || '',
+    img:   document.getElementById('np-img').value.trim()  || 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=500&q=80',
+    badge: document.getElementById('np-badge').value.trim() || '',
+    stock: parseInt(document.getElementById('np-stock').value) || 10,
+  };
+  products.push(newP);
+  saveProducts();
+  renderProducts(currentFilter);
+  renderProductsAdmin();
+  hideAddProduct();
+  showNotif('Produto adicionado com sucesso!');
+}
+
+function updateStock(id, val){
+  const p = products.find(x => x.id === id);
+  if(p){ p.stock = parseInt(val)||0; saveProducts(); showNotif('Stock actualizado.'); }
+}
+
+function deleteProduct(id){
+  if(!confirm('Remover este produto da loja?')) return;
+  products = products.filter(p => p.id !== id);
+  saveProducts();
+  renderProducts(currentFilter);
+  renderProductsAdmin();
+}
+
+// ── ABAS ADMIN ──
+function adminTab(btn, id){
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['a-orders','a-products','a-finance','a-team'].forEach(t => document.getElementById(t).style.display = t===id?'block':'none');
+}
+
+// ── EXPORT CSV ──
+function exportCSV(){
+  if(orders.length === 0){ showNotif('Não há encomendas para exportar.'); return; }
+  const header = ['Data','Hora','Cliente','Telefone','Zona','Produto','Qty','Preço (Kz)','Observações','Estado'];
+  const rows   = orders.map(o => [o.date, o.time||'', o.client, o.phone, o.zone||'', o.product, o.qty, o.price||0, o.obs||'', o.status]);
+  const csv    = [header, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob   = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8'});
+  const url    = URL.createObjectURL(blob);
+  const a      = document.createElement('a');
+  a.href = url; a.download = `kinda-brilhos-encomendas-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  showNotif('CSV exportado com sucesso!');
+}
+
+// ── NOTIFICAÇÃO TOAST ──
+function showNotif(msg){
+  const el = document.getElementById('admin-notif');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ── EVENTOS ──
+document.getElementById('order-modal').addEventListener('click', function(e){ if(e.target === this) closeModal(); });
+document.getElementById('login-overlay').addEventListener('click', function(e){ if(e.target === this) closeLoginModal(); });
+
+// ── INIT ──
+renderProducts('todos');
+updateStatCounters();
+</script>
+</body>
+</html>
